@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Valentine? 💕</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Great+Vibes&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+            overflow-x: hidden;
+        }
+        
+        .font-pacifico {
+            font-family: 'Pacifico', cursive;
+        }
+        
+        .font-great-vibes {
+            font-family: 'Great Vibes', cursive;
+        }
+        
+        .font-nunito {
+            font-family: 'Nunito', sans-serif;
+        }
+
+        @keyframes pulse-soft {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes float-up {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.4;
+            }
+            90% {
+                opacity: 0.4;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(var(--float-x)) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes shimmer {
+            0% {
+                transform: translateX(-100%);
+            }
+            100% {
+                transform: translateX(200%);
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        @keyframes bounce-in {
+            0% {
+                transform: scale(0) rotate(-180deg);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.1) rotate(10deg);
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slide-up {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fade-in {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes float-heart {
+            0%, 100% {
+                transform: scale(1) rotate(0deg);
+            }
+            25% {
+                transform: scale(1.2) rotate(5deg);
+            }
+            75% {
+                transform: scale(1.2) rotate(-5deg);
+            }
+        }
+
+        .animate-pulse-soft {
+            animation: pulse-soft 2s ease-in-out infinite;
+        }
+
+        .animate-bounce-in {
+            animation: bounce-in 1s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .animate-slide-up {
+            animation: slide-up 0.6s ease-out forwards;
+        }
+
+        .animate-fade-in {
+            animation: fade-in 0.5s ease-in forwards;
+        }
+
+        .animate-shake {
+            animation: shake 0.5s ease-in-out infinite;
+            animation-iteration-count: 1;
+            animation-delay: 3s;
+        }
+
+        .animate-float-heart {
+            animation: float-heart 3s ease-in-out infinite;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .floating-heart {
+            animation: float-up linear infinite;
+        }
+
+        .shimmer-effect {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s linear infinite;
+        }
+
+        .fade-out {
+            animation: fade-in 0.3s ease-out reverse forwards;
+        }
+
+        .scale-in {
+            animation: bounce-in 0.5s ease-out forwards;
+        }
+
+        /* Transition classes */
+        .transition-all {
+            transition: all 0.3s ease;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script>
+        // ============================================================================
+        // CONFIGURATION - Easily customize names here
+        // ============================================================================
+        const CONFIG = {
+            TARGET_NAME: 'Ada',
+            SENDER_NAME: 'Light',
+            ROMANTIC_MUSIC_URL: 'https://www.bensound.com/bensound-music/bensound-slowmotion.mp3',
+        };
+
+        // ============================================================================
+        // NO BUTTON PHRASES
+        // ============================================================================
+        const NO_BUTTON_PHRASES = [
+            "No",
+            "Are you sure?",
+            "Really sure?",
+            "Think again!",
+            "Last chance!",
+            "Surely not?",
+            "You might regret this!",
+            "Give it another thought!",
+            "Are you absolutely certain?",
+            "This could be a mistake!",
+            "Have a heart!",
+            "Don't be so cold!",
+            "Change of heart?",
+            "Wouldn't you reconsider?",
+            "Is that your final answer?",
+            "You're breaking my heart ;(",
+            "Plsss? :(("
+        ];
+
+        // ============================================================================
+        // STATE MANAGEMENT
+        // ============================================================================
+        let state = {
+            stage: 'ask',
+            noClickCount: 0,
+            yesButtonScale: 1,
+            isMuted: true
+        };
+
+        // ============================================================================
+        // AUDIO SETUP
+        // ============================================================================
+        const audio = new Audio(CONFIG.ROMANTIC_MUSIC_URL);
+        audio.loop = true;
+        audio.volume = 0.3;
+
+        function toggleAudio() {
+            state.isMuted = !state.isMuted;
+            if (!state.isMuted) {
+                audio.play().catch(() => {});
+            } else {
+                audio.pause();
+            }
+            render();
+        }
+
+        // ============================================================================
+        // FLOATING HEARTS
+        // ============================================================================
+        function createFloatingHearts() {
+            const container = document.createElement('div');
+            container.className = 'fixed inset-0 pointer-events-none overflow-hidden';
+            container.style.zIndex = '1';
+
+            for (let i = 0; i < 15; i++) {
+                const heart = document.createElement('div');
+                heart.textContent = '❤️';
+                heart.className = 'absolute floating-heart';
+                heart.style.left = `${Math.random() * 100}%`;
+                heart.style.bottom = '-50px';
+                heart.style.fontSize = `${20 + Math.random() * 30}px`;
+                heart.style.opacity = `${0.1 + Math.random() * 0.3}`;
+                heart.style.setProperty('--float-x', `${Math.sin(i) * 50}px`);
+                heart.style.animationDuration = `${8 + Math.random() * 4}s`;
+                heart.style.animationDelay = `${Math.random() * 5}s`;
+                container.appendChild(heart);
+            }
+
+            return container;
+        }
+
+        // ============================================================================
+        // SUCCESS STAGE HEARTS
+        // ============================================================================
+        function createSuccessHearts() {
+            const container = document.createElement('div');
+            container.className = 'absolute inset-0 overflow-hidden pointer-events-none';
+
+            for (let i = 0; i < 20; i++) {
+                const heart = document.createElement('div');
+                heart.textContent = '❤️';
+                heart.className = 'absolute text-6xl floating-heart';
+                heart.style.left = `${Math.random() * 100}%`;
+                heart.style.bottom = '-100px';
+                heart.style.setProperty('--float-x', '0px');
+                heart.style.animationDuration = `${3 + Math.random() * 2}s`;
+                heart.style.animationDelay = `${Math.random() * 2}s`;
+                container.appendChild(heart);
+            }
+
+            return container;
+        }
+
+        // ============================================================================
+        // EVENT HANDLERS
+        // ============================================================================
+        function handleNoClick() {
+            state.noClickCount++;
+            state.yesButtonScale *= 1.5;
+            
+            // Update only the button text and Yes button size without re-rendering entire page
+            const noButton = document.querySelector('.no-button');
+            const yesButton = document.querySelector('.yes-button');
+            
+            if (noButton) {
+                const currentNoText = NO_BUTTON_PHRASES[Math.min(state.noClickCount, NO_BUTTON_PHRASES.length - 1)];
+                noButton.textContent = currentNoText;
+            }
+            
+            if (yesButton) {
+                const yesFontSize = 1.125 + (state.yesButtonScale - 1) * 0.5;
+                const yesPadding = 1 + (state.yesButtonScale - 1) * 0.3;
+                yesButton.style.fontSize = `${yesFontSize}rem`;
+                yesButton.style.padding = `${yesPadding}rem ${yesPadding * 2}rem`;
+            }
+            
+            // Show hint if needed
+            if (state.yesButtonScale > 3) {
+                const hintElement = document.querySelector('.hint-text');
+                if (hintElement) {
+                    hintElement.classList.remove('hidden');
+                }
+            }
+        }
+
+        function handleYesClick() {
+            // Confetti celebration
+            const duration = 3000;
+            const end = Date.now() + duration;
+
+            function frame() {
+                confetti({
+                    particleCount: 7,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#ff0000', '#ff69b4', '#ff1493', '#ffc0cb'],
+                });
+                confetti({
+                    particleCount: 7,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#ff0000', '#ff69b4', '#ff1493', '#ffc0cb'],
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }
+            frame();
+
+            // Transition to success stage
+            setTimeout(() => {
+                state.stage = 'success';
+                render();
+            }, 300);
+        }
+
+        // ============================================================================
+        // RENDER FUNCTIONS
+        // ============================================================================
+        function renderAudioButton() {
+            const button = document.createElement('button');
+            button.className = 'fixed top-6 right-6 z-50 bg-white/80 backdrop-blur-sm rounded-full p-3 shadow-lg hover:shadow-xl transition-all hover:scale-110 active:scale-90';
+            button.onclick = toggleAudio;
+            
+            button.innerHTML = state.isMuted 
+                ? `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#db2777" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <line x1="22" y1="9" x2="16" y2="15"></line>
+                    <line x1="16" y1="9" x2="22" y2="15"></line>
+                   </svg>`
+                : `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#db2777" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                   </svg>`;
+            
+            return button;
+        }
+
+        function renderAskStage() {
+            const container = document.createElement('div');
+            container.className = 'min-h-screen bg-gradient-to-br from-pink-100 via-rose-100 to-red-100 flex items-center justify-center p-4 animate-fade-in';
+
+            const content = document.createElement('div');
+            content.className = 'max-w-2xl w-full text-center';
+
+            // Bear image
+            const bearDiv = document.createElement('div');
+            bearDiv.className = 'mb-8 flex justify-center animate-bounce-in';
+            const bearImg = document.createElement('img');
+            bearImg.src = 'https://media.tenor.com/gUiu1zyxfzYAAAAi/bear-kiss-bear-kisses.gif';
+            bearImg.alt = 'Cute bear with heart';
+            bearImg.className = 'w-64 h-64 object-contain drop-shadow-2xl';
+            bearDiv.appendChild(bearImg);
+
+            // Title
+            const title = document.createElement('h1');
+            title.className = 'font-great-vibes text-6xl md:text-7xl lg:text-8xl text-rose-600 mb-12 drop-shadow-lg animate-slide-up';
+            title.style.animationDelay = '0.3s';
+            title.style.opacity = '0';
+            title.textContent = `Will you be my Valentine, ${CONFIG.TARGET_NAME}?`;
+
+            // Buttons container
+            const buttonsDiv = document.createElement('div');
+            buttonsDiv.className = 'flex flex-col sm:flex-row gap-6 justify-center items-center animate-slide-up';
+            buttonsDiv.style.animationDelay = '0.6s';
+            buttonsDiv.style.opacity = '0';
+
+            // Yes button
+            const currentNoText = NO_BUTTON_PHRASES[Math.min(state.noClickCount, NO_BUTTON_PHRASES.length - 1)];
+            const yesFontSize = 1.125 + (state.yesButtonScale - 1) * 0.5;
+            const yesPadding = 1 + (state.yesButtonScale - 1) * 0.3;
+
+            const yesButton = document.createElement('button');
+            yesButton.className = 'yes-button bg-gradient-to-r from-pink-500 to-rose-500 text-white font-nunito font-bold rounded-full shadow-2xl hover:shadow-pink-500/50 transition-all duration-300 animate-pulse-soft relative overflow-hidden flex items-center gap-2';
+            yesButton.style.fontSize = `${yesFontSize}rem`;
+            yesButton.style.padding = `${yesPadding}rem ${yesPadding * 2}rem`;
+            yesButton.onclick = handleYesClick;
+            yesButton.innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                </svg>
+                <span>Yes!</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                </svg>
+            `;
+            const shimmer = document.createElement('div');
+            shimmer.className = 'shimmer-effect';
+            yesButton.appendChild(shimmer);
+
+            // No button
+            const noButton = document.createElement('button');
+            noButton.className = 'no-button bg-gradient-to-r from-gray-400 to-gray-500 text-white font-nunito font-semibold py-3 px-8 rounded-full shadow-lg hover:shadow-gray-500/50 transition-all duration-300 hover:scale-105 active:scale-95';
+            noButton.textContent = currentNoText;
+            noButton.onclick = handleNoClick;
+
+            buttonsDiv.appendChild(yesButton);
+            buttonsDiv.appendChild(noButton);
+
+            // Hint text (initially hidden)
+            const hint = document.createElement('p');
+            hint.className = 'hint-text mt-8 font-nunito text-rose-500 text-lg italic animate-slide-up';
+            hint.textContent = 'The universe is trying to tell you something... 💕';
+            if (state.yesButtonScale <= 3) {
+                hint.classList.add('hidden');
+            }
+
+            content.appendChild(bearDiv);
+            content.appendChild(title);
+            content.appendChild(buttonsDiv);
+            content.appendChild(hint);
+
+            container.appendChild(content);
+            return container;
+        }
+
+        function renderSuccessStage() {
+            const container = document.createElement('div');
+            container.className = 'min-h-screen bg-gradient-to-br from-rose-200 via-pink-200 to-red-200 flex items-center justify-center p-4 relative scale-in';
+
+            // Success hearts
+            container.appendChild(createSuccessHearts());
+
+            const content = document.createElement('div');
+            content.className = 'max-w-3xl w-full text-center relative z-10';
+
+            // Title
+            const title = document.createElement('h1');
+            title.className = 'font-pacifico text-5xl md:text-6xl lg:text-7xl text-rose-600 mb-4 drop-shadow-lg animate-slide-up';
+            title.style.animationDelay = '0.2s';
+            title.style.opacity = '0';
+            title.textContent = "Yay! I knew you'd say yes! ❤️";
+
+            // Happy bear
+            const bearDiv = document.createElement('div');
+            bearDiv.className = 'mb-4 flex justify-center animate-bounce-in';
+            bearDiv.style.animationDelay = '0.3s';
+            const bearImg = document.createElement('img');
+            bearImg.src = 'https://media.tenor.com/SNL9_xhZl8oAAAAi/bear-kiss-bear-kisses.gif';
+            bearImg.alt = 'Happy kissing bear';
+            bearImg.className = 'w-72 h-72 object-contain drop-shadow-2xl';
+            bearDiv.appendChild(bearImg);
+
+            // Message card
+            const card = document.createElement('div');
+            card.className = 'glass-card rounded-3xl p-6 md:p-8 shadow-2xl animate-slide-up';
+            card.style.animationDelay = '0.5s';
+            card.style.opacity = '0';
+            card.innerHTML = `
+                <div class="relative">
+                    <div class="absolute -top-4 -left-4 text-3xl">💖</div>
+                    <div class="absolute -top-4 -right-4 text-3xl">💖</div>
+                    <div class="absolute -bottom-4 -left-4 text-3xl">💖</div>
+                    <div class="absolute -bottom-4 -right-4 text-3xl">💖</div>
+                    <h2 class="font-great-vibes text-3xl md:text-4xl text-rose-700 mb-3">
+                        My Dearest ${CONFIG.TARGET_NAME},
+                    </h2>
+                    
+                    <p class="font-nunito text-base md:text-lg text-gray-800 leading-relaxed mb-3 text-left">
+                    Happy Valentine’s Day to the one person I can’t stop thinking about. It’s crazy how much of an impact you’ve had on me in such a short time. You’re the first person I want to tell everything to and the only person who truly gets me. 
+                    Thank you for being so amazing to me and for making me feel the way I do. I love every second we spend together.
+                    </p>
+                    
+                    <p class="font-pacifico text-xl md:text-2xl text-rose-600 text-right">
+                        Love, ${CONFIG.SENDER_NAME} 💕
+                    </p>
+                </div>
+            `;
+
+            // Floating heart
+            const floatingHeart = document.createElement('div');
+            floatingHeart.className = 'text-5xl mt-4 animate-float-heart';
+            floatingHeart.textContent = '💝';
+
+            content.appendChild(title);
+            content.appendChild(bearDiv);
+            content.appendChild(card);
+            content.appendChild(floatingHeart);
+            container.appendChild(content);
+
+            return container;
+        }
+
+        function render() {
+            const root = document.getElementById('root');
+            root.innerHTML = '';
+
+            const mainContainer = document.createElement('div');
+            mainContainer.className = 'min-h-screen relative overflow-hidden';
+
+            // Audio button
+            mainContainer.appendChild(renderAudioButton());
+
+            // Floating hearts background
+            mainContainer.appendChild(createFloatingHearts());
+
+            // Stage content
+            if (state.stage === 'ask') {
+                mainContainer.appendChild(renderAskStage());
+            } else {
+                mainContainer.appendChild(renderSuccessStage());
+            }
+
+            root.appendChild(mainContainer);
+        }
+
+        // ============================================================================
+        // INITIALIZE
+        // ============================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            render();
+        });
+
+        // Initial render in case DOMContentLoaded already fired
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', render);
+        } else {
+            render();
+        }
+    </script>
+</body>
+</html>
